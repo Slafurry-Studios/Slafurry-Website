@@ -73,7 +73,8 @@ export default async function PressPage() {
                   {assets.map((asset) => (
                     <li key={label + asset.type}>
                       <a
-                        href={asset.fileUrl}
+                        href={getAssetDownloadUrl(asset.fileUrl)}
+                        download
                         className="inline-flex items-center gap-1.5 font-display text-lg text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white"
                       >
                         <IconDownload size={14} className="text-neutral-400" />
@@ -102,6 +103,14 @@ export default async function PressPage() {
       </p>
     </div>
   );
+}
+
+function getAssetDownloadUrl(fileUrl: string): string {
+  if (!fileUrl.includes("/storage/v1/object/public/")) return fileUrl;
+
+  const url = new URL(fileUrl);
+  url.searchParams.set("download", "");
+  return url.toString();
 }
 
 function groupBy<T, K extends string>(items: T[], keyFn: (item: T) => K): Record<K, T[]> {
