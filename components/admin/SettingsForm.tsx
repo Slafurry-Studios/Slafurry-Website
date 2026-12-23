@@ -7,36 +7,21 @@ import {
   IconPlus,
   IconTrash,
   IconAlertCircle,
-  IconBrandDiscord,
-  IconBrandSteam,
-  IconBrandItch,
-  IconBrandTiktok,
-  IconBrandYoutube,
-  IconBrandTwitter,
-  IconBrandGithub,
-  IconMail,
-  IconLink,
+  IconEye,
+  IconEyeOff,
 } from "@tabler/icons-react";
+import { BrandIcon } from "@/components/icons/BrandIcon";
 import { useToast } from "@/components/ui/Toast";
 
-// ─── Tabler icon map for social links ──────────────────────────
-const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
-  discord: IconBrandDiscord,
-  steam: IconBrandSteam,
-  itchdotio: IconBrandItch,
-  tiktok: IconBrandTiktok,
-  youtube: IconBrandYoutube,
-  twitter: IconBrandTwitter,
-  github: IconBrandGithub,
-  mail: IconMail,
-};
-
+// Slugs must have an icon in components/icons/BrandIcon.tsx.
 const PLATFORM_PRESETS = [
   { slug: "discord", label: "Discord" },
   { slug: "steam", label: "Steam" },
-  { slug: "itchdotio", label: "Itch.io" },
+  { slug: "itch", label: "Itch.io" },
   { slug: "tiktok", label: "TikTok" },
   { slug: "youtube", label: "YouTube" },
+  { slug: "instagram", label: "Instagram" },
+  { slug: "linkedin", label: "LinkedIn" },
   { slug: "twitter", label: "Twitter / X" },
   { slug: "github", label: "GitHub" },
   { slug: "mail", label: "Email" },
@@ -138,11 +123,12 @@ export function SettingsForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          platform: "",
-          label: "",
-          url: "",
+          // Hidden until the real details are filled in below.
+          platform: "custom",
+          label: "New link",
+          url: "https://",
           section,
-          isHidden: false,
+          isHidden: true,
           order: links.filter((l) => l.section === section).length,
         }),
       });
@@ -159,7 +145,7 @@ export function SettingsForm({
       setLinks((prev) => [...prev, link]);
       toast({
         title: "Link added",
-        description: "New social link added. Fill in the details and save.",
+        description: "It stays hidden until you fill in the details and show it with the eye button.",
         type: "success",
       });
     } catch {
@@ -351,7 +337,7 @@ export function SettingsForm({
 
                       <div className="space-y-2">
                         {sectionLinks.map((link) => {
-                          const IconComp = ICON_MAP[link.platform] || IconLink;
+                          const isPreset = PLATFORM_PRESETS.some((p) => p.slug === link.platform);
                           return (
                             <div
                               key={link.id}
@@ -362,7 +348,7 @@ export function SettingsForm({
                               }`}
                             >
                               <div className="flex items-center gap-3 flex-1">
-                                <IconComp size={18} className="shrink-0 text-neutral-400" />
+                                <BrandIcon slug={link.platform} size={18} className="shrink-0 text-neutral-400" />
 
                                 <div className="flex-1 space-y-1">
                                   <label className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Platform</label>
@@ -376,6 +362,9 @@ export function SettingsForm({
                                         {p.label}
                                       </option>
                                     ))}
+                                    {!isPreset && link.platform !== "custom" && (
+                                      <option value={link.platform}>{link.platform}</option>
+                                    )}
                                     <option value="custom">Custom...</option>
                                   </select>
 
@@ -411,15 +400,17 @@ export function SettingsForm({
                                 <button
                                   type="button"
                                   onClick={() => updateLink(link.id, "isHidden", !link.isHidden)}
-                                  className="shrink-0 rounded-lg p-2.5 text-neutral-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950 dark:hover:text-red-400"
+                                  title={link.isHidden ? "Show on the site" : "Hide from the site"}
+                                  className="shrink-0 rounded-lg p-2.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
                                 >
-                                  <IconTrash size={16} />
+                                  {link.isHidden ? <IconEye size={16} /> : <IconEyeOff size={16} />}
                                 </button>
 
                                 {link.isHidden && (
                                   <button
                                     type="button"
                                     onClick={() => deleteLink(link.id)}
+                                    title="Delete permanently"
                                     className="shrink-0 rounded-lg p-2.5 text-neutral-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950 dark:hover:text-red-400"
                                   >
                                     <IconTrash size={14} />

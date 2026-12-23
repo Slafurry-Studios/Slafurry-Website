@@ -6,6 +6,8 @@ import {
   IconBrandInstagram,
   IconBrandLinkedin,
   IconBrandTiktok,
+  IconBrandTwitter,
+  IconBrandGithub,
   IconMail,
   IconLink,
   type Icon,
@@ -18,10 +20,13 @@ const ICONS: Record<string, Icon> = {
   discord: IconBrandDiscord,
   steam: IconBrandSteam,
   itch: IconBrandItch,
+  itchdotio: IconBrandItch, // slug older admin versions saved
   youtube: IconBrandYoutube,
   instagram: IconBrandInstagram,
   linkedin: IconBrandLinkedin,
   tiktok: IconBrandTiktok,
+  twitter: IconBrandTwitter,
+  github: IconBrandGithub,
   mail: IconMail,
 };
 

@@ -15,6 +15,7 @@ import {
 import { useRouter } from "next/navigation";
 import { DataTable } from "@/components/admin/DataTable";
 import type { Column, DataTableFilter } from "@/components/admin/DataTable";
+import { useAdminMutation } from "@/components/admin/useAdminMutation";
 import { useToast } from "@/components/ui/Toast";
 import { shiftOrder } from "@/lib/reorder";
 
@@ -65,6 +66,7 @@ export function PostsList({
   posts: PostRow[];
 }) {
   const router = useRouter();
+  const mutate = useAdminMutation();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<"DEVLOG" | "NEWS">("DEVLOG");
   const [visibility, setVisibility] = useState<"VISIBLE" | "HIDDEN">("VISIBLE");
@@ -137,54 +139,27 @@ export function PostsList({
     }
   }
 
-  async function toggleHide(id: string, isHidden: boolean) {
-    try {
-      const res = await fetch(`/api/admin/posts/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isHidden }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        toast({
-          title: "Error",
-          description: data.error || "Failed to update post.",
-          type: "error",
-        });
-        return;
-      }
-      toast({
+  function toggleHide(id: string, isHidden: boolean) {
+    return mutate({
+      url: `/api/admin/posts/${id}`,
+      method: "PUT",
+      body: { isHidden },
+      success: {
         title: isHidden ? "Post hidden" : "Post restored",
-        description: isHidden ? "The post is no longer visible on the site." : "The post is visible again.",
-        type: "success",
-      });
-      router.refresh();
-    } catch {
-      toast({
-        title: "Error",
-        description: "Network error. Please try again.",
-        type: "error",
-      });
-    }
+        description: isHidden
+          ? "The post is no longer visible on the site."
+          : "The post is visible again.",
+      },
+    });
   }
 
   async function deletePost(id: string) {
     if (!confirm("Are you sure you want to permanently delete this post? This cannot be undone.")) return;
-    try {
-      await fetch(`/api/admin/posts/${id}`, { method: "DELETE" });
-      toast({
-        title: "Post deleted",
-        description: "The post has been permanently deleted.",
-        type: "success",
-      });
-      router.refresh();
-    } catch {
-      toast({
-        title: "Error",
-        description: "Failed to delete post.",
-        type: "error",
-      });
-    }
+    await mutate({
+      url: `/api/admin/posts/${id}`,
+      method: "DELETE",
+      success: { title: "Post deleted", description: "The post has been permanently deleted." },
+    });
   }
 
   return (

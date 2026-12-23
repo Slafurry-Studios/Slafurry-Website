@@ -17,6 +17,7 @@ import { ReleaseForm } from "@/components/admin/ReleaseForm";
 import { AssetForm } from "@/components/admin/AssetForm";
 import { DataTable } from "@/components/admin/DataTable";
 import type { Column, DataTableFilter } from "@/components/admin/DataTable";
+import { useAdminMutation } from "@/components/admin/useAdminMutation";
 import { shiftOrder } from "@/lib/reorder";
 
 const ASSET_TYPE_STYLE: Record<string, string> = {
@@ -86,6 +87,7 @@ export function PressList({
   games: GameOption[];
 }) {
   const router = useRouter();
+  const mutate = useAdminMutation();
   const [activeTab, setActiveTab] = useState("releases");
   const [visibility, setVisibility] = useState<"VISIBLE" | "HIDDEN">("VISIBLE");
   const [dragOverId, setDragOverId] = useState<string | null>();
@@ -160,19 +162,24 @@ export function PressList({
     }
   }
 
-  async function toggleHide(id: string, type: "releases" | "assets", isHidden: boolean) {
-    await fetch(`/api/admin/press/${type}/${id}`, {
+  function toggleHide(id: string, type: "releases" | "assets", isHidden: boolean) {
+    const noun = type === "releases" ? "Release" : "Asset";
+    return mutate({
+      url: `/api/admin/press/${type}/${id}`,
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isHidden }),
+      body: { isHidden },
+      success: { title: isHidden ? `${noun} hidden` : `${noun} restored` },
     });
-    router.refresh();
   }
 
   async function deleteItem(id: string, type: "releases" | "assets") {
-    if (!confirm(`Are you sure you want to permanently delete this ${type === "releases" ? "release" : "asset"}? This cannot be undone.`)) return;
-    await fetch(`/api/admin/press/${type}/${id}`, { method: "DELETE" });
-    router.refresh();
+    const noun = type === "releases" ? "release" : "asset";
+    if (!confirm(`Are you sure you want to permanently delete this ${noun}? This cannot be undone.`)) return;
+    await mutate({
+      url: `/api/admin/press/${type}/${id}`,
+      method: "DELETE",
+      success: { title: type === "releases" ? "Release deleted" : "Asset deleted" },
+    });
   }
 
   return (

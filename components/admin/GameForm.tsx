@@ -32,7 +32,8 @@ type GameData = {
   longDesc: string;
   status: "UPCOMING" | "RELEASED" | "IN_DEVELOPMENT";
   featured: boolean;
-  order: number;
+  /** null = let the server put a new game last. */
+  order: number | null;
   metaTitle: string;
   metaDescription: string;
   ogImage: string;
@@ -48,7 +49,7 @@ const EMPTY_GAME: GameData = {
   longDesc: "",
   status: "IN_DEVELOPMENT",
   featured: false,
-  order: 0,
+  order: null,
   metaTitle: "",
   metaDescription: "",
   ogImage: "",
@@ -252,8 +253,12 @@ export function GameForm({ initial }: { initial?: GameData }) {
             <label className={labelClass}>Order</label>
             <input
               type="number"
-              value={game.order}
-              onChange={(e) => update("order", parseInt(e.target.value) || 0)}
+              value={game.order ?? ""}
+              onChange={(e) =>
+                update("order", Number.isNaN(e.target.valueAsNumber) ? null : e.target.valueAsNumber)
+              }
+              step={1}
+              placeholder="Automatic"
               className={inputClass}
             />
           </div>
