@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { IconPlayerPlay, IconGripVertical, IconEyeOff, IconEye, IconTrash } from "@tabler/icons-react";
-import { useRouter } from "next/navigation";
 import { MontageForm } from "@/components/admin/MontageForm";
 import { DataTable } from "@/components/admin/DataTable";
 import type { Column, DataTableFilter } from "@/components/admin/DataTable";
+import { useAdminMutation } from "@/components/admin/useAdminMutation";
 
 type MontageRow = {
   id: string;
@@ -47,26 +47,34 @@ export function MontageList({
   games: GameOption[];
   totalCount: number;
 }) {
-  const router = useRouter();
+  const mutate = useAdminMutation();
   const [visibility, setVisibility] = useState<"VISIBLE" | "HIDDEN">("VISIBLE");
 
   const visibleVideos = videos.filter(v => !v.isHidden);
   const hiddenVideos = videos.filter(v => v.isHidden);
   const filteredVideos = visibility === "VISIBLE" ? visibleVideos : hiddenVideos;
 
-  async function toggleHide(id: string, isHidden: boolean) {
-    await fetch(`/api/admin/montage/${id}`, {
+  function toggleHide(id: string, isHidden: boolean) {
+    return mutate({
+      url: `/api/admin/montage/${id}`,
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isHidden }),
+      body: { isHidden },
+      success: {
+        title: isHidden ? "Video hidden" : "Video restored",
+        description: isHidden
+          ? "The video is no longer visible on the site."
+          : "The video is visible again.",
+      },
     });
-    router.refresh();
   }
 
   async function deleteVideo(id: string) {
     if (!confirm("Are you sure you want to permanently delete this video? This cannot be undone.")) return;
-    await fetch(`/api/admin/montage/${id}`, { method: "DELETE" });
-    router.refresh();
+    await mutate({
+      url: `/api/admin/montage/${id}`,
+      method: "DELETE",
+      success: { title: "Video deleted", description: "The video has been permanently deleted." },
+    });
   }
 
   return (

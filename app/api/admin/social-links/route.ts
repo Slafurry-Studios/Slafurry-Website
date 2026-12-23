@@ -45,6 +45,7 @@ export async function POST(request: Request) {
         url,
         section,
         order: typeof body.order === "number" ? body.order : 0,
+        isHidden: body.isHidden === true,
       },
     });
 

@@ -40,7 +40,8 @@ type PostData = {
   featured: boolean;
   previewToken: string | null;
   autosavedAt: string | null;
-  order: number;
+  /** null = let the server put a new post last. */
+  order: number | null;
 };
 
 type PostOption = { id: string; title: string; slug: string };
@@ -64,7 +65,7 @@ const EMPTY_POST: PostData = {
   featured: false,
   previewToken: null,
   autosavedAt: null,
-  order: 0,
+  order: null,
 };
 
 function slugify(title: string): string {
@@ -160,7 +161,7 @@ export function PostForm({ initial }: { initial?: PostData }) {
   }, []);
 
   const previewUrl = post.previewToken
-    ? `/api/preview/${post.previewToken}`
+    ? `/preview/${post.previewToken}`
     : null;
 
   function copyPreviewUrl() {
@@ -171,14 +172,17 @@ export function PostForm({ initial }: { initial?: PostData }) {
     setTimeout(() => setCopiedPreview(false), 2000);
   }
 
-  async function handleSubmit(e: FormEvent, status?: "DRAFT" | "PUBLISHED") {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Both buttons submit the form, so the browser checks required fields first.
+    const submitter = (e.nativeEvent as SubmitEvent).submitter;
+    const publish = submitter?.dataset.intent === "publish";
     setError("");
     setSaving(true);
 
     const payload = {
       ...post,
-      status: status ?? post.status,
+      status: publish ? "PUBLISHED" : post.status,
       content: contentRef.current,
     };
 
@@ -230,7 +234,7 @@ export function PostForm({ initial }: { initial?: PostData }) {
   const hintClass = "mb-4 block";
 
   return (
-    <form onSubmit={(e) => handleSubmit(e)} className="space-y-8">
+    <form onSubmit={handleSubmit} className="space-y-8">
       {error && (
         <div className="flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
           <IconAlertCircle size={18} className="shrink-0" />
@@ -342,8 +346,12 @@ export function PostForm({ initial }: { initial?: PostData }) {
             <label className={labelClass}>Order</label>
             <input
               type="number"
-              value={post.order}
-              onChange={(e) => update("order", parseInt(e.target.value) || 0)}
+              value={post.order ?? ""}
+              onChange={(e) =>
+                update("order", Number.isNaN(e.target.valueAsNumber) ? null : e.target.valueAsNumber)
+              }
+              step={1}
+              placeholder="Automatic"
               className={inputClass}
             />
           </div>
@@ -524,7 +532,6 @@ export function PostForm({ initial }: { initial?: PostData }) {
         <button
           type="submit"
           disabled={saving}
-          onClick={(e) => handleSubmit(e, post.status === "DRAFT" ? "DRAFT" : "PUBLISHED")}
           className="inline-flex items-center gap-2 rounded-full border border-neutral-900 bg-neutral-900 px-6 py-2.5 font-display text-sm font-medium text-white transition-colors hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
           {saving ? (
@@ -540,9 +547,9 @@ export function PostForm({ initial }: { initial?: PostData }) {
         </button>
         {post.status === "DRAFT" && (
           <button
-            type="button"
+            type="submit"
+            data-intent="publish"
             disabled={saving}
-            onClick={(e) => handleSubmit(e, "PUBLISHED")}
             className="inline-flex items-center gap-2 rounded-full border border-emerald-600 bg-emerald-600 px-6 py-2.5 font-display text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Publish

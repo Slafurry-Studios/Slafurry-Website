@@ -15,7 +15,7 @@ import {
 } from "@tabler/icons-react";
 import { DataTable } from "@/components/admin/DataTable";
 import type { Column, DataTableFilter } from "@/components/admin/DataTable";
-import { getYoutubeEmbedUrl } from "@/lib/youtube";
+import { useAdminMutation } from "@/components/admin/useAdminMutation";
 import { useToast } from "@/components/ui/Toast";
 import { shiftOrder } from "@/lib/reorder";
 
@@ -61,6 +61,7 @@ const FILTERS: DataTableFilter[] = [
 
 export function GamesList({ games }: { games: GameRow[] }) {
   const router = useRouter();
+  const mutate = useAdminMutation();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<"VISIBLE" | "HIDDEN">("VISIBLE");
   const [dragOverId, setDragOverId] = useState<string | null>();
@@ -124,50 +125,27 @@ export function GamesList({ games }: { games: GameRow[] }) {
     }
   }
 
-  async function toggleHide(id: string, isHidden: boolean) {
-    try {
-      await fetch(`/api/admin/games/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isHidden }),
-      });
-      toast({
+  function toggleHide(id: string, isHidden: boolean) {
+    return mutate({
+      url: `/api/admin/games/${id}`,
+      method: "PUT",
+      body: { isHidden },
+      success: {
         title: isHidden ? "Game hidden" : "Game restored",
         description: isHidden
           ? "The game is no longer visible on the site."
           : "The game is visible again.",
-        type: "success",
-      });
-      router.refresh();
-    } catch {
-      toast({
-        title: "Error",
-        description: "Failed to update game visibility.",
-        type: "error",
-      });
-    }
+      },
+    });
   }
 
   async function deleteGame(id: string) {
-    if (
-      !confirm("Are you sure you want to permanently delete this game? This cannot be undone.")
-    )
-      return;
-    try {
-      await fetch(`/api/admin/games/${id}`, { method: "DELETE" });
-      toast({
-        title: "Game deleted",
-        description: "The game has been permanently deleted.",
-        type: "success",
-      });
-      router.refresh();
-    } catch {
-      toast({
-        title: "Error",
-        description: "Failed to delete game.",
-        type: "error",
-      });
-    }
+    if (!confirm("Are you sure you want to permanently delete this game? This cannot be undone.")) return;
+    await mutate({
+      url: `/api/admin/games/${id}`,
+      method: "DELETE",
+      success: { title: "Game deleted", description: "The game has been permanently deleted." },
+    });
   }
 
   return (
@@ -228,8 +206,6 @@ export function GamesList({ games }: { games: GameRow[] }) {
           </div>
         }
         renderRow={(game) => {
-          const youtubeEmbedUrl = getYoutubeEmbedUrl(game.playLinks);
-          const hasYoutube = Boolean(youtubeEmbedUrl);
           return (
             <div
               key={game.id}
@@ -251,22 +227,12 @@ export function GamesList({ games }: { games: GameRow[] }) {
                     alt={game.coverImageAlt || game.title}
                     fill
                     sizes="96px"
-                    className={`object-cover transition-opacity duration-300 ${hasYoutube ? "group-hover:opacity-30" : ""}`}
+                    className="object-cover"
                   />
                 ) : (
                   <div className="w-full h-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400 text-xs font-display">
                     No Image
                   </div>
-                )}
-                {hasYoutube && (
-                  <iframe
-                    className="absolute inset-0 w-full h-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in"
-                    src={`${youtubeEmbedUrl}?autoplay=1&mute=1&rel=0&modestbranding=1&showinfo=0${typeof window !== "undefined" ? `&origin=${window.location.origin}` : ""}`}
-                    title={`${game.title} preview`}
-                    allow="autoplay; encrypted-media; picture-in-picture"
-                    allowFullScreen
-                    referrerPolicy="no-referrer"
-                  />
                 )}
               </div>
 

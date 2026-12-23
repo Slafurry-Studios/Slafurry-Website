@@ -48,7 +48,7 @@ export function CommunityContact({
                 href={link.url}
                 size="sm"
                 icon={<BrandIcon slug={link.platform} className="h-6 w-6" />}
-                className={BTN_IMAGE_CLASSES[link.platform] ?? ""}
+                className={BTN_IMAGE_CLASSES[link.platform] ?? "pixel-btn"}
               >
                 {link.label}
               </PillButton>

@@ -88,7 +88,7 @@ export function ImageUploader({
         }
 
         setPreview(data.url);
-        const finalAlt = altText.trim() || data.altText;
+        const finalAlt = altText.trim() || data.altText || suggestedAlt;
         onChange({ url: data.url, altText: finalAlt });
       } catch {
         setError("Network error during upload.");

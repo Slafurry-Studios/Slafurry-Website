@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { IconPlus, IconPencil, IconEyeOff, IconEye, IconLock, IconTrash } from "@tabler/icons-react";
 import { DataTable } from "@/components/admin/DataTable";
 import type { Column, DataTableFilter } from "@/components/admin/DataTable";
+import { useAdminMutation } from "@/components/admin/useAdminMutation";
 
 const TRIGGER_STYLE: Record<string, string> = {
   PAGE_VISIT: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
@@ -69,26 +69,34 @@ export function AchievementsList({
 }: {
   achievements: AchievementRow[];
 }) {
-  const router = useRouter();
+  const mutate = useAdminMutation();
   const [visibility, setVisibility] = useState<"VISIBLE" | "HIDDEN">("VISIBLE");
 
   const visibleAchievements = achievements.filter(a => !a.isHidden);
   const hiddenAchievements = achievements.filter(a => a.isHidden);
   const filteredAchievements = visibility === "VISIBLE" ? visibleAchievements : hiddenAchievements;
 
-  async function toggleHide(id: string, isHidden: boolean) {
-    await fetch(`/api/admin/achievements/${id}`, {
+  function toggleHide(id: string, isHidden: boolean) {
+    return mutate({
+      url: `/api/admin/achievements/${id}`,
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isHidden }),
+      body: { isHidden },
+      success: {
+        title: isHidden ? "Achievement hidden" : "Achievement restored",
+        description: isHidden
+          ? "The achievement is no longer visible on the site."
+          : "The achievement is visible again.",
+      },
     });
-    router.refresh();
   }
 
   async function deleteAchievement(id: string) {
     if (!confirm("Are you sure you want to permanently delete this achievement? This cannot be undone.")) return;
-    await fetch(`/api/admin/achievements/${id}`, { method: "DELETE" });
-    router.refresh();
+    await mutate({
+      url: `/api/admin/achievements/${id}`,
+      method: "DELETE",
+      success: { title: "Achievement deleted", description: "The achievement has been permanently deleted." },
+    });
   }
 
   return (

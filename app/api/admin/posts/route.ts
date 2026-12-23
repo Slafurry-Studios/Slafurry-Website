@@ -115,7 +115,7 @@ export const POST = withAudit(
           metaDescription: body.metaDescription || null,
           ogImage: body.ogImage || null,
           featured: body.featured ?? false,
-          order: await getNextPostOrder(),
+          order: Number.isInteger(body.order) ? body.order : await getNextPostOrder(),
           previewToken: generatePreviewToken(),
           prevPostId: body.prevPostId || null,
           nextPostId: body.nextPostId || null,

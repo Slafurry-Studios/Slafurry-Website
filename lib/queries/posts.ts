@@ -266,3 +266,26 @@ export async function getPostTags(
     return [];
   }
 }
+
+/**
+ * Fetch a post by its secret preview token, whatever its status. Only for the
+ * unlisted /preview page: every other public query must filter on PUBLISHED.
+ */
+export async function getPostByPreviewToken(token: string): Promise<PostArticleData | null> {
+  try {
+    const row = await prisma.post.findUnique({
+      where: { previewToken: token },
+      include: { _count: { select: { comments: true } } },
+    });
+    if (!row) return null;
+    return {
+      ...toCardData(row),
+      content: row.content,
+      metaTitle: row.metaTitle,
+      metaDescription: row.metaDescription,
+      ogImage: row.ogImage,
+    };
+  } catch {
+    return null;
+  }
+}
