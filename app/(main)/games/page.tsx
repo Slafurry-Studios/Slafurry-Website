@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { GameCard } from "@/components/games/GameCard";
 import { GameListClient } from "@/components/games/GameListClient";
 import { LineBreak } from "@/components/layout/LineBreak";
 import { getActiveGames } from "@/lib/queries/games";
+
+export const metadata: Metadata = {
+  title: "Games - Slafurry Studios",
+  description: "Games made by Slafurry Studios: released, upcoming and in development.",
+};
 
 // ISR: data DB, halaman static — tanpa ini, game baru/ubah status baru
 // kelihatan setelah rebuild (lihat catatan di app/(main)/page.tsx).
@@ -28,7 +34,7 @@ export default async function GamesPage() {
             className="text-neutral-900 hover:text-neutral-950 dark:text-white dark:hover:text-neutral-100 underline underline-offset-2"
           >
             itch.io catalog
-          </a>
+          </a>{" "}
           for playable builds.
         </p>
       </div>

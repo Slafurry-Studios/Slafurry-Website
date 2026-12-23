@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { IconMail, IconBriefcase } from "@tabler/icons-react";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { getSiteSettings } from "@/lib/queries/home";
@@ -6,6 +7,11 @@ const FALLBACK_CONTACT_EMAIL = "hello@slafurrystudios.com";
 const FALLBACK_BUSINESS_EMAIL = "business@slafurrystudios.com";
 const FALLBACK_INTRO =
   "Got a question, a business proposal, or just want to say the joke worked? Pick a channel below.";
+
+export const metadata: Metadata = {
+  title: "Contact - Slafurry Studios",
+  description: "Get in touch with Slafurry Studios for questions, business or press.",
+};
 
 // ISR: edit SiteSettings dari admin muncul tanpa rebuild (maks. 60 detik).
 export const revalidate = 60;

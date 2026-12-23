@@ -37,6 +37,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Admin analytics page links no longer render as `//games` (protocol-relative to another host), and it queries the DB directly instead of fetching its own API.
 - RSS feed links no longer point at the removed `/en/` prefix, and the fallback domain typo (`slafurystudios.com`) is fixed.
 - `metadataBase` is set, so Open Graph/Twitter image URLs resolve to the site domain instead of localhost.
+- Game pages: the "Back to game list" button was white on white, the status badge printed the raw enum and the "Play on" arrow did not render ([#173](https://github.com/Slafurry-Studios/Slafurry-Website/issues/173)).
+- `/games` no longer loads and autoplays every YouTube trailer on page load. A trailer plays only while a mouse is over its card, and clicking it opens the game page ([#174](https://github.com/Slafurry-Studios/Slafurry-Website/issues/174)).
+- Meta title and description set in the admin are now used; the default Open Graph image pointed at a missing file; descriptions no longer contain raw HTML; list pages have their own titles ([#177](https://github.com/Slafurry-Studios/Slafurry-Website/issues/177)).
+- RSS feeds escape titles and excerpts, so `&` or `<` no longer makes them invalid ([#178](https://github.com/Slafurry-Studios/Slafurry-Website/issues/178)).
+- Dates are always formatted in UTC, so server and browser agree; the studio age counter shows minutes ([#179](https://github.com/Slafurry-Studios/Slafurry-Website/issues/179)).
 - Analytics tracking accepts the current page paths (it still listed the old `/en/...` paths).
 - Missing pages and unknown game/news/devlog slugs now return HTTP 404 instead of a 200 soft-404. The `(main)` route-group `loading.tsx` started streaming before `notFound()` ran, which locked the status to 200. Stored redirects now return a real 308.
 - Post “more” button no longer spawns when there is no more content ([#156](https://github.com/Slafurry-Studios/Slafurry-Website/pull/156)).

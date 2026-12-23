@@ -8,6 +8,7 @@ import Link from "next/link";
 import { CommentForm } from "@/components/posts/CommentForm";
 import { CommentList } from "@/components/posts/CommentList";
 import { sanitizeRichText } from "@/lib/security/sanitize";
+import { detailMetadata } from "@/lib/seo";
 
 export default async function GameDetailPage({
   params,
@@ -27,10 +28,9 @@ export default async function GameDetailPage({
   return (
     <div className="prose lg:prose-xl max-w-2xl mx-auto px-4 py-12">
       <h1 className="text-3xl font-display tracking-wide mb-6 mt-8">
-        {game.title}
-
+        {game.title}{" "}
         <span
-          className={`inline-block rounded-full px-2.5 py-0.5 font-display text-xs font-medium ${
+          className={`ml-2 inline-block align-middle rounded-full px-2.5 py-0.5 font-display text-xs font-medium ${
             game.status === "RELEASED"
               ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
               : game.status === "UPCOMING"
@@ -38,7 +38,7 @@ export default async function GameDetailPage({
                 : "bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
           }`}
         >
-          {game.status}
+          {game.status.replace(/_/g, " ")}
         </span>
       </h1>
 
@@ -70,7 +70,9 @@ export default async function GameDetailPage({
                 <svg
                   className="ml-2 -mr-1.5 h-4 w-4"
                   viewBox="0 0 24 24"
-                  fill="currentColor"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
                   aria-hidden="true"
                 >
                   <path d="M5 12h14M12 5l7 7-7 7" />
@@ -84,7 +86,7 @@ export default async function GameDetailPage({
       <div className="mt-8">
         <Link
           href="/games"
-          className="inline-flex items-center rounded-md bg-primary-600 px-4 py-2 text-xl font-medium text-white hover:bg-primary-700"
+          className="inline-flex items-center rounded-md bg-neutral-900 px-4 py-2 text-xl font-medium text-white hover:bg-neutral-700"
         >
           ← Back to game list
         </Link>
@@ -111,23 +113,8 @@ export const generateMetadata = async ({
   }
 
   const settings = await getSiteSettings();
-  const ogImage = game.ogImage || (settings?.defaultOgImage || "/slafurry-logo.png");
-
-  return {
-    title: game.title,
-    description: game.shortDesc,
-    openGraph: {
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: game.title,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-    },
-  };
+  return detailMetadata(
+    { ...game, summary: game.shortDesc, body: game.longDesc },
+    settings?.defaultOgImage
+  );
 };

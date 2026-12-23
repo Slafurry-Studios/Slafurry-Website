@@ -13,7 +13,7 @@ The official (for now) website of Slafurry Studios — a small indie game studio
 </p>
 
 <p align="center">
-  <a href="https://www.slafurrystudios.com"><b>www.slafurrystudios.com</b></a>
+  <a href="https://slafurrystudios.com"><b>slafurrystudios.com</b></a>
 </p>
 
 ---
@@ -61,7 +61,7 @@ Direct email links for general and business inquiries, plus a contact form prote
 <img src="docs/screenshots/contact.png" width="100%" alt="Contact page with two email cards and the start of a message form" />
 
 ### Privacy-first analytics
-Page views are only counted after a visitor says yes. No IP addresses, no ad trackers, and Global Privacy Control is respected. Visitors can change their choice from the footer, and [`/privacy`](https://www.slafurrystudios.com/privacy) explains exactly what's stored. Old visit records are deleted after 13 months.
+Page views are only counted after a visitor says yes. No IP addresses, no ad trackers, and Global Privacy Control is respected. Visitors can change their choice from the footer, and [`/privacy`](https://slafurrystudios.com/privacy) explains exactly what's stored. Old visit records are deleted after 13 months.
 
 <img src="docs/screenshots/consent-banner.png" width="100%" alt="Consent banner asking Can we count your visit, with Sure and No thanks buttons" />
 
@@ -164,9 +164,9 @@ Tests that need credentials skip without them; never commit real ones. `npm run 
 
 ## DEPLOYMENT
 
-Production runs on **Vercel**, with `www.slafurrystudios.com` as the canonical domain.
+Production runs on **Vercel**, with `slafurrystudios.com` as the canonical domain.
 
-- Set every variable from `.env.example` in the Vercel project settings. `NEXT_PUBLIC_APP_URL` should be `https://www.slafurrystudios.com`.
+- Set every variable from `.env.example` in the Vercel project settings. `NEXT_PUBLIC_APP_URL` should be `https://slafurrystudios.com`.
 - `ADMIN_EMAILS` decides who becomes an admin on first sign-in.
 - `CRON_SECRET` enables the daily data-retention job defined in `vercel.json`.
 - Database migrations in `prisma/migrations/` are applied to Supabase by hand. Never run `prisma migrate reset` or `db push` against production.

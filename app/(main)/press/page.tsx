@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { IconExternalLink, IconDownload } from "@tabler/icons-react";
 import { formatDate } from "@/lib/format";
 import { getPressReleases, getPressKitAssets } from "@/lib/queries/press";
@@ -9,6 +10,11 @@ const ASSET_TYPE_LABEL: Record<string, string> = {
   LOGO: "Logo",
   BANNER: "Banner",
   CHARACTER: "Character",
+};
+
+export const metadata: Metadata = {
+  title: "Press - Slafurry Studios",
+  description: "Press releases and press kit downloads for Slafurry Studios.",
 };
 
 // ISR: press release/asset baru muncul tanpa rebuild (maks. 60 detik).

@@ -6,6 +6,8 @@ export type GameData = {
   id: string;
   slug: string;
   title: string;
+  metaTitle: string | null;
+  metaDescription: string | null;
   ogImage: string | null;
   coverImage: string;
   coverImageAlt: string;
@@ -62,6 +64,8 @@ function toGameData(
     id: row.id,
     slug: row.slug,
     title: row.title,
+    metaTitle: row.metaTitle,
+    metaDescription: row.metaDescription,
     ogImage: row.ogImage,
     coverImage: row.coverImage,
     coverImageAlt: row.coverImageAlt,
