@@ -15,15 +15,23 @@ export function ArticleReader({
   nextPost,
   basePath,
   comments,
+  preview = false,
 }: {
   post: PostArticleData;
   prevPost: PostCardData | null;
   nextPost: PostCardData | null;
   basePath: string;
   comments: PublicComment[];
+  /** Shows an unpublished post: no comments, no navigation. */
+  preview?: boolean;
 }) {
       return (
     <article className="mx-auto max-w-3xl px-6 py-12 md:px-10">
+      {preview && (
+        <p role="status" className="mb-6 pixel-border-sm px-4 py-2 font-display text-sm">
+          Preview: this is the saved version of the post, which may not be published yet.
+        </p>
+      )}
       <Link
         href={basePath}
         aria-label="Back"
@@ -66,24 +74,28 @@ export function ArticleReader({
         dangerouslySetInnerHTML={{ __html: sanitizeRichText(post.content) }}
       />
 
-      <CommentList comments={comments} />
+      {!preview && (
+        <>
+          <CommentList comments={comments} />
 
-      <CommentForm postId={post.id} />
+          <CommentForm postId={post.id} />
 
-      <div className="mt-12 grid gap-4 sm:grid-cols-2">
-        <NavCard
-          post={prevPost}
-          basePath={basePath}
-          direction="prev"
-          label="Previous"
-        />
-        <NavCard
-          post={nextPost}
-          basePath={basePath}
-          direction="next"
-          label="Next"
-        />
-      </div>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2">
+            <NavCard
+              post={prevPost}
+              basePath={basePath}
+              direction="prev"
+              label="Previous"
+            />
+            <NavCard
+              post={nextPost}
+              basePath={basePath}
+              direction="next"
+              label="Next"
+            />
+          </div>
+        </>
+      )}
     </article>
   );
 }

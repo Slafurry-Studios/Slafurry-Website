@@ -76,6 +76,7 @@ export const PUT = withAudit(
           status: body.status ?? existing.status,
           isHidden: typeof body.isHidden === "boolean" ? body.isHidden : existing.isHidden,
           featured: typeof body.featured === "boolean" ? body.featured : existing.featured,
+          order: Number.isInteger(body.order) ? body.order : existing.order,
           publishedAt,
           metaTitle:
             body.metaTitle !== undefined ? body.metaTitle || null : existing.metaTitle,
