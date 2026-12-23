@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Game and article pages returned HTTP 500 on Vercel. The rich-text sanitizer now uses `xss` (js-xss) instead of `isomorphic-dompurify`, whose jsdom dependency failed in Vercel's serverless runtime. Same tag/attribute allowlist; `dompurify` and `isomorphic-dompurify` removed.
 - Sitemap and robots.txt pointed at a misspelled domain (`slafurystudios.com`) and dead `/en/...` URLs, and listed no games or posts. They are now generated (`app/sitemap.ts`, `app/robots.ts`) from visible games and published posts on the canonical `www` origin, refreshed hourly.
 - Admin analytics page links no longer render as `//games` (protocol-relative to another host), and it queries the DB directly instead of fetching its own API.
+- Comment and contact forms keep the visitor's text when a submission fails, and the send button is disabled while sending. Unknown contact categories are rejected and failed notification emails are logged ([#175](https://github.com/Slafurry-Studios/Slafurry-Website/issues/175)).
+- Comment counts only include approved comments; hidden posts and games no longer accept comments ([#176](https://github.com/Slafurry-Studios/Slafurry-Website/issues/176)).
 - RSS feed links no longer point at the removed `/en/` prefix, and the fallback domain typo (`slafurystudios.com`) is fixed.
 - `metadataBase` is set, so Open Graph/Twitter image URLs resolve to the site domain instead of localhost.
 - Analytics tracking accepts the current page paths (it still listed the old `/en/...` paths).

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { PostCategory, PostStatus } from "@prisma/client";
+import { CommentStatus, PostCategory, PostStatus } from "@prisma/client";
 
 // ─── Public type for list cards ────────────────────────────────
 export type PostCardData = {
@@ -26,6 +26,11 @@ export type PostArticleData = PostCardData & {
 };
 
 // ─── Query helpers ─────────────────────────────────────────────
+
+// Visitors only see approved comments, so only those are counted.
+const PUBLIC_COMMENT_COUNT = {
+  select: { comments: { where: { status: CommentStatus.APPROVED } } },
+} as const;
 
 type CardRow = {
   id: string;
@@ -80,7 +85,7 @@ export async function getPublishedPosts(
         authorName: true,
         publishedAt: true,
         featured: true,
-        _count: { select: { comments: true } },
+        _count: PUBLIC_COMMENT_COUNT,
       },
       ...(limit ? { take: limit } : {}),
     });
@@ -116,7 +121,7 @@ export async function getFeaturedPosts(
         authorName: true,
         publishedAt: true,
         featured: true,
-        _count: { select: { comments: true } },
+        _count: PUBLIC_COMMENT_COUNT,
       },
       ...(limit ? { take: limit } : {}),
     });
@@ -146,7 +151,7 @@ export async function getPostBySlug(
         authorName: true,
         publishedAt: true,
         featured: true,
-        _count: { select: { comments: true } },
+        _count: PUBLIC_COMMENT_COUNT,
         content: true,
         metaTitle: true,
         metaDescription: true,
@@ -193,7 +198,7 @@ export async function getAdjacentPosts(
       authorName: true,
       publishedAt: true,
       featured: true,
-      _count: { select: { comments: true } },
+      _count: PUBLIC_COMMENT_COUNT,
     } as const;
 
     // Prev: manual override → fallback to publishedAt order

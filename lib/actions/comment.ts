@@ -53,7 +53,7 @@ export async function submitComment(
   if (!authorEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authorEmail))
     return { ok: false, error: "A valid email is required." };
   if (!content || content.length > 2000)
-    return { ok: false, error: "Comment is required (max 2000 chars." };
+    return { ok: false, error: "Comment is required (max 2000 chars)." };
 
   // ─── Rate limit ───
   const rateLimit = await checkRateLimit("comment");
@@ -64,13 +64,13 @@ export async function submitComment(
   // Validate target exists and is published
   if (postId) {
     const post = await prisma.post.findUnique({ where: { id: postId } });
-    if (!post || post.status !== "PUBLISHED") {
+    if (!post || post.status !== "PUBLISHED" || post.isHidden) {
       return { ok: false, error: "Post not found." };
     }
   }
   if (gameId) {
     const game = await prisma.game.findUnique({ where: { id: gameId } });
-    if (!game) {
+    if (!game || game.isHidden) {
       return { ok: false, error: "Game not found." };
     }
   }

@@ -23,6 +23,10 @@ const CATEGORY_EMAILS: Record<ContactCategory, string> = {
   PRESS: "press@slafurrystudios.com",
 };
 
+function isContactCategory(value: string): value is ContactCategory {
+  return Object.hasOwn(CATEGORY_EMAILS, value);
+}
+
 export async function submitContactMessage(
   _prevState: ContactResult | null,
   formData: FormData
@@ -49,30 +53,32 @@ export async function submitContactMessage(
     };
   }
 
-  // ─── Rate limit ───
-  const rateLimit = await checkRateLimit("contact", 3, 60 * 60 * 1000, ip);
-  if (!rateLimit.allowed) {
-    return { ok: false, error: rateLimit.reason };
-  }
-
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const category = String(formData.get("category") ?? "GENERAL").trim();
   const message = String(formData.get("message") ?? "").trim();
 
   if (!name || name.length > 100)
-    return { ok: false, error: "Name is required (max 100 chars." };
+    return { ok: false, error: "Name is required (max 100 chars)." };
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return { ok: false, error: "A valid email is required." };
+  if (!isContactCategory(category))
+    return { ok: false, error: "Please pick a category from the list." };
   if (!message || message.length > 2000)
-    return { ok: false, error: "Message is required (max 2000 chars." };
+    return { ok: false, error: "Message is required (max 2000 chars)." };
+
+  // ─── Rate limit ───
+  const rateLimit = await checkRateLimit("contact", 3, 60 * 60 * 1000, ip);
+  if (!rateLimit.allowed) {
+    return { ok: false, error: rateLimit.reason };
+  }
 
   // Persist to database
   await prisma.contactMessage.create({
     data: {
       name,
       email,
-      category: category as ContactCategory,
+      category,
       message,
       status: "NEW" as ContactStatus,
       ipHash,
@@ -82,9 +88,9 @@ export async function submitContactMessage(
   // Attempt email notification via Resend (best-effort — failure does not block submit)
   try {
     if (RES_API_KEY) {
-      const targetEmail = CATEGORY_EMAILS[category as ContactCategory] || CATEGORY_EMAILS.GENERAL;
+      const targetEmail = CATEGORY_EMAILS[category];
 
-      await fetch(`https://api.resend.com/emails`, {
+      const res = await fetch(`https://api.resend.com/emails`, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${RES_API_KEY}`,
@@ -103,6 +109,10 @@ IP hash: ${ipHash}
           `,
         }),
       });
+      // fetch only throws on network errors, so a rejected email needs its own check.
+      if (!res.ok) {
+        console.error("Resend rejected the email:", res.status, await res.text());
+      }
     }
   } catch (err) {
     // Resend failure is non-blocking — the message is still saved to the DB

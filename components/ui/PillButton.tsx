@@ -24,6 +24,7 @@ export function PillButton({
   iconPosition = "left",
   className = "",
   type = "button",
+  disabled = false,
 }: PillButtonProps) {
   const base =
     size === "sm"
@@ -56,7 +57,12 @@ export function PillButton({
   }
 
   return (
-    <button type={type} onClick={onClick} className={`${base} ${style} ${className}`}>
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`${base} ${style} disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+    >
       {content}
     </button>
   );
