@@ -358,6 +358,7 @@ main > *:nth-child(4) {
 }
 
 /* Article body: Tailwind's reset removes list bullets, link underlines, etc.
+   Links with a class are buttons on the page, not article text.
    Colours use currentColor so they work in light and dark mode. */
 .prose ul,
 .prose ol {
@@ -369,11 +370,11 @@ main > *:nth-child(4) {
 .prose ol {
   list-style: decimal;
 }
-.prose a {
+.prose a:not([class]) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.prose a:hover {
+.prose a:not([class]):hover {
   text-decoration-thickness: 2px;
 }
 .prose blockquote {
