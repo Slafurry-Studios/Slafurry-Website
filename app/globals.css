@@ -357,6 +357,55 @@ main > *:nth-child(4) {
   margin-bottom: 0.5rem;
 }
 
+/* Article body: Tailwind's reset removes list bullets, link underlines, etc.
+   Links with a class are buttons on the page, not article text.
+   Colours use currentColor so they work in light and dark mode. */
+.prose ul,
+.prose ol {
+  padding-left: 1.5rem;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose a:not([class]):hover {
+  text-decoration-thickness: 2px;
+}
+.prose blockquote {
+  border-left: 4px solid currentColor;
+  padding-left: 1rem;
+  font-style: italic;
+  opacity: 0.8;
+}
+.prose code,
+.prose pre {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+}
+.prose code {
+  padding: 0.1em 0.3em;
+}
+.prose pre {
+  padding: 1rem;
+  overflow-x: auto;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+.prose hr {
+  margin-block: 2rem;
+  border-top: 2px solid currentColor;
+  opacity: 0.3;
+}
+
 /* Dark mode headings */
 .dark .prose h1,
 .dark .prose h2,

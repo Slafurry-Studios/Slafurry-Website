@@ -1,5 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { PlaceholderImage } from "@/components/ui/PlaceholderMedia";
 import { getYoutubeEmbedUrl } from "@/lib/youtube";
 import type { GameData } from "@/lib/queries/games";
 
@@ -14,7 +18,7 @@ function StatusBadge({ status }: { status: GameData["status"] }) {
     <span
       className={`inline-block rounded-full px-2.5 py-0.5 font-display text-xs font-medium ${STATUS_STYLE[status]}`}
     >
-      {status.replace("_", " ")}
+      {status.replace(/_/g, " ")}
     </span>
   );
 }
@@ -27,31 +31,39 @@ export function GameCard({
   featured?: boolean;
 }) {
   const youtubeEmbedUrl = getYoutubeEmbedUrl(game.playLinks);
-  const hasYoutube = Boolean(youtubeEmbedUrl);
+  // The player is mounted only while a mouse is over the card, so opening the
+  // page doesn't load YouTube or autoplay hidden trailers.
+  const [hovered, setHovered] = useState(false);
+  const showTrailer = hovered && youtubeEmbedUrl !== null;
 
   return (
     <Link
       href={`/games/${game.slug}`}
+      onPointerEnter={(e) => setHovered(e.pointerType === "mouse")}
+      onPointerLeave={() => setHovered(false)}
       className="flex flex-col overflow-visible pixel-border press-btn game-hover"
     >
       <div className="-m-2 overflow-hidden relative group aspect-[16/9]">
-        {/* Image — always rendered, mandatory fallback */}
-        <Image
-          src={game.coverImage}
-          alt={game.coverImageAlt}
-          fill
-          sizes="(max-width: 768px) 100vw, 33vw"
-          className={`object-cover transition-opacity duration-300 ${hasYoutube ? "group-hover:opacity-30" : ""}`}
-        />
+        {game.coverImage ? (
+          <Image
+            src={game.coverImage}
+            alt={game.coverImageAlt}
+            fill
+            sizes="(max-width: 768px) 100vw, 33vw"
+            className={`object-cover transition-opacity duration-300 ${showTrailer ? "opacity-30" : ""}`}
+          />
+        ) : (
+          <PlaceholderImage label={game.title} className="h-full w-full" />
+        )}
 
-        {/* YouTube preview — optional, auto-plays on hover; image stays as fallback */}
-        {hasYoutube && (
+        {/* Decorative preview: pointer-events-none keeps the whole card a link. */}
+        {showTrailer && (
           <iframe
-            className="absolute inset-0 w-full h-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in"
-            src={`${youtubeEmbedUrl}?autoplay=1&mute=1&rel=0&modestbranding=1&showinfo=0${typeof window !== 'undefined' ? `&origin=${window.location.origin}` : ''}`}
+            className="slide-up pointer-events-none absolute inset-0 h-full w-full"
+            src={`${youtubeEmbedUrl}?autoplay=1&mute=1&rel=0&modestbranding=1&controls=0`}
             title={`${game.title} preview`}
             allow="autoplay; encrypted-media; picture-in-picture"
-            allowFullScreen
+            tabIndex={-1}
           />
         )}
       </div>

@@ -11,6 +11,21 @@ describe("sanitizeRichText", () => {
     expect(clean).toContain("<li>one</li>");
   });
 
+  it("keeps underline, strikethrough, rules and text alignment", () => {
+    expect(sanitizeRichText("<p><u>a</u> <s>b</s></p><hr>")).toBe("<p><u>a</u> <s>b</s></p><hr>");
+    expect(sanitizeRichText('<p style="text-align: center">x</p>')).toMatch(
+      /^<p style="text-align:\s*center;?">x<\/p>$/
+    );
+  });
+
+  it("drops every other inline style", () => {
+    const clean = sanitizeRichText(
+      '<h2 style="position:fixed;background:url(javascript:alert(1));text-align:expression(alert(1))">x</h2>'
+    );
+    expect(clean).not.toMatch(/position|url|expression|alert/);
+    expect(sanitizeRichText('<ul style="text-align:center"><li>x</li></ul>')).not.toContain("style");
+  });
+
   it("strips event handlers from images", () => {
     const clean = sanitizeRichText('<img src="https://example.com/x.png" onerror="alert(1)">');
     expect(clean).not.toContain("onerror");

@@ -1,34 +1,17 @@
-import { getPublishedPosts } from "@/lib/queries/posts";
 import { NextResponse } from "next/server";
-
-import { SITE_URL } from "@/lib/site";
+import { getPublishedPosts } from "@/lib/queries/posts";
+import { buildRssFeed } from "@/lib/rss";
 
 export async function GET() {
   const posts = await getPublishedPosts("NEWS", 20);
-
-  const items = posts
-    .map(
-      (post) => `
-    <item>
-      <title>${post.title}</title>
-      <description>${post.excerpt}</description>
-      <link>${SITE_URL}/news/${post.slug}</link>
-      <guid>${SITE_URL}/news/${post.slug}</guid>
-      <pubDate>${post.publishedAt ? new Date(post.publishedAt).toUTCString() : new Date().toUTCString()}</pubDate>
-    </item>`
-    )
-    .join("");
-
-  const rss = `<?xml version="1.0" encoding="UTF-8"?>
-    <rss version="2.0">
-      <channel>
-        <title>Slafurry Studios - News</title>
-        <description>Latest studio news and updates</description>
-        <link>${SITE_URL}/news</link>
-        <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-        ${items}
-      </channel>
-    </rss>`;
+  const rss = buildRssFeed(
+    {
+      title: "Slafurry Studios - News",
+      description: "Latest studio news and updates",
+      path: "/news",
+    },
+    posts
+  );
 
   return new NextResponse(rss, {
     headers: {

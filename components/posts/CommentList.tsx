@@ -1,4 +1,5 @@
 import { IconMessage } from "@tabler/icons-react";
+import { formatDate } from "@/lib/format";
 import type { PublicComment } from "@/lib/queries/comments";
 
 export function CommentList({ comments }: { comments: PublicComment[] }) {
@@ -20,11 +21,7 @@ export function CommentList({ comments }: { comments: PublicComment[] }) {
             <div className="flex items-center gap-2">
               <span className="text-xl font-medium">{c.authorName}</span>
               <span className="text-xs text-neutral-400 dark:text-neutral-500">
-                {new Date(c.createdAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}
+                {formatDate(c.createdAt)}
               </span>
             </div>
             <p className="mt-2 whitespace-pre-wrap text-xl text-neutral-700 dark:text-neutral-300">

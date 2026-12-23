@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { PostCategory } from "@prisma/client";
 import { getPublishedPosts, getPostTags } from "@/lib/queries/posts";
 import { PostListClient } from "@/components/posts/PostListClient";
+
+export const metadata: Metadata = {
+  title: "Devlog - Slafurry Studios",
+  description: "How Slafurry Studios builds its games: what worked, what broke and what we learned.",
+};
 
 // ISR: devlog baru muncul tanpa rebuild (maks. 60 detik).
 export const revalidate = 10;

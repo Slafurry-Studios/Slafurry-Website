@@ -9,10 +9,12 @@ const { FilterXSS, safeAttrValue: defaultSafeAttrValue, friendlyAttrValue } = xs
 // Markup the TipTap editor produces that is safe to render on public pages.
 // Authors can't set target/rel themselves; every link gets them below.
 const WHITE_LIST: Record<string, string[]> = {
-  p: [],
+  p: ["style"],
   br: [],
   strong: [],
   em: [],
+  u: [],
+  s: [],
   a: ["href", "title"],
   ul: [],
   ol: [],
@@ -20,12 +22,13 @@ const WHITE_LIST: Record<string, string[]> = {
   code: [],
   pre: [],
   blockquote: [],
-  h1: [],
-  h2: [],
-  h3: [],
-  h4: [],
-  h5: [],
-  h6: [],
+  hr: [],
+  h1: ["style"],
+  h2: ["style"],
+  h3: ["style"],
+  h4: ["style"],
+  h5: ["style"],
+  h6: ["style"],
   img: ["src", "alt", "title"],
 };
 
@@ -36,6 +39,8 @@ const ALLOWED_URI = /^(?:(?:https?|mailto|tel):|#|\/(?!\/)|[^:/?#]*(?:[/?#]|$))/
 
 const filter = new FilterXSS({
   whiteList: WHITE_LIST,
+  // The only inline style kept is the editor's text alignment.
+  css: { whiteList: { "text-align": /^(?:left|center|right|justify)$/ } },
   // Drop tags that aren't allowed (keeping their text), and drop the contents
   // of script/style entirely.
   stripIgnoreTag: true,

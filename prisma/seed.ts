@@ -18,7 +18,7 @@ async function main() {
       foundedAt: new Date("2023-06-15"),
       contactEmail: "hello@slafurrystudios.com",
       businessEmail: "business@slafurrystudios.com",
-      defaultOgImage: "/og/default-banner.png",
+      defaultOgImage: "/slafurry-logo.png",
     },
   });
 

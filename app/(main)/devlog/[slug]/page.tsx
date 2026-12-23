@@ -5,6 +5,7 @@ import { ArticleReader } from "@/components/posts/ArticleReader";
 import { getPostBySlug, getAdjacentPosts } from "@/lib/queries/posts";
 import { getApprovedPostComments } from "@/lib/queries/comments";
 import { getSiteSettings } from "@/lib/queries/home";
+import { FALLBACK_OG_IMAGE, detailMetadata } from "@/lib/seo";
 
 export default async function DevlogArticlePage({
   params,
@@ -55,9 +56,7 @@ export const generateMetadata = async ({
       openGraph: {
         images: [
           {
-            url: "/slafurry-logo.png",
-            width: 1200,
-            height: 630,
+            url: FALLBACK_OG_IMAGE,
             alt: "Slafurry Studios",
           },
         ],
@@ -68,23 +67,8 @@ export const generateMetadata = async ({
     };
   }
 
-  const ogImage = post.ogImage || settings?.defaultOgImage || "/slafurry-logo.png";
-
-  return {
-    title: post.title,
-    description: post.excerpt || (post.content?.substring(0, 200) || ""),
-    openGraph: {
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: post.title,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-    },
-  };
+  return detailMetadata(
+    { ...post, summary: post.excerpt, body: post.content },
+    settings?.defaultOgImage
+  );
 };

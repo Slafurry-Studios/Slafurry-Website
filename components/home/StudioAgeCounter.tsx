@@ -58,7 +58,7 @@ export function StudioAgeCounter({ foundedAt }: { foundedAt: Date }) {
   return (
     <span suppressHydrationWarning>
       {parts.months} months, {parts.days} days, {parts.hours} hours,{" "}
-      {parts.seconds} seconds and {parts.milliseconds} milliseconds
+      {parts.minutes} minutes, {parts.seconds} seconds and {parts.milliseconds} milliseconds
     </span>
   );
 }
