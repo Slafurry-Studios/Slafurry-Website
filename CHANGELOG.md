@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Admin post editor: Save and Publish check required fields, the Order field is saved, and the preview link opens a working, unlisted page ([#181](https://github.com/Slafurry-Studios/Slafurry-Website/issues/181)).
 - Admin: new games go to the end of the list instead of position 0, the suggested alt text is saved, social links can be added again, and hiding or deleting only reports success when it worked ([#182](https://github.com/Slafurry-Studios/Slafurry-Website/issues/182)).
 - Refreshed admin sessions reach the page and survive redirects, so an expired session no longer signs the admin out ([#183](https://github.com/Slafurry-Studios/Slafurry-Website/issues/183)).
+- Game card trailers have a sound button; they were stuck on mute ([#187](https://github.com/Slafurry-Studios/Slafurry-Website/issues/187)).
 
 ### Security
 - **BREAKING:** removed the "first signed-in user becomes admin when the AdminUser table is empty" fallback (it lived in the admin guard and in both auth providers). Existing admins are unaffected; new admins need their email in `ADMIN_EMAILS`.
